@@ -1,0 +1,21 @@
+[package]
+name = "branching"
+description = "Branching storage study comparing deep clone, serialized checkpoints and page copy-on-write."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "branch-study"
+path = "src/main.rs"
+
+[dependencies]
+sim-core = { path = "../../crates/core" }
+sim-replay = { path = "../../crates/replay" }
+
+[lints]
+workspace = true

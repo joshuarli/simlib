@@ -3,6 +3,14 @@
 version = 4
 
 [[package]]
+name = "branching"
+version = "0.1.0"
+dependencies = [
+ "sim-core",
+ "sim-replay",
+]
+
+[[package]]
 name = "dual-consumer"
 version = "0.1.0"
 dependencies = [
