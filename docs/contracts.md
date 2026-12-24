@@ -143,6 +143,20 @@ zero-dependency, deterministic offline behavior.
 - Continuation vs uninterrupted at >=10 checkpoints; event and RNG continuity.
 - No requirement for a shared hash algorithm; algorithm and codec are
   identified in the envelope.
+- Landed: `crates/replay` (`sim-replay`, std for host file IO only,
+  `forbid(unsafe_code)`, no external deps). Envelope `simlib.replay` v1,
+  magic `SIMREPLY`, fixed-width little-endian header (u16 version, u8 codec tag,
+  u8 digest tag, u64 payload length, u64 clock, length-prefixed engine/ruleset/
+  schema/profile identities, RNG + pending-work integrity digests, payload
+  digest over header + payload, opaque payload). `CodecId::Raw` only (no
+  compression); `DigestAlgorithm::{Fnv1a64, Sha256}` independently implemented
+  with public spec vectors; digest verified before the consumer decoder runs.
+  `ReplayConsumer`/`ReplayConfig` capture+restore checkpoints; `compare_checkpoints`
+  returns first divergence with `SubsystemProbe` labels and `ReplayEquivalence::{
+  NativeDeterministic, ModelReference, ExternalOracleParity}`. `file` module:
+  temp file in same directory + fsync + rename atomic replace, `write_atomic_with`
+  interruption hook, `read_artifact` verifies on read. 27 tests (`make replay`:
+  6 unit + 6 continuation incl. 12 checkpoints + 15 envelope).
 
 ### `sim-evidence` (SIM-05)
 
