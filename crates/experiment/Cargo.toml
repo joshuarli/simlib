@@ -1,0 +1,13 @@
+[package]
+name = "sim-experiment"
+description = "Deterministic experiment manifests, statistics and reports for headless simulations."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+sim-core = { path = "../core" }
+
+[lints]
+workspace = true

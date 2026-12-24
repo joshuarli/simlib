@@ -11,5 +11,12 @@ name = "sim-evidence"
 version = "0.1.0"
 
 [[package]]
+name = "sim-experiment"
+version = "0.1.0"
+dependencies = [
+ "sim-core",
+]
+
+[[package]]
 name = "sim-replay"
 version = "0.1.0"
