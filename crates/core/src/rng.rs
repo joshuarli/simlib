@@ -1,47 +1,33 @@
 //! Deterministic pseudorandom number generation.
 //!
-//! SIM-00 establishes the minimal SplitMix64 primitive used by the vertical
-//! slice. SIM-01 owns the full versioned RNG contract: the PCG32 primitive,
-//! bounded sampling, exact reference vectors and consumer adapters. Seed
-//! derivation, domain tags and stream ID allocation stay consumer-owned.
+//! `sim-core` exposes two independently authored, versioned primitives from
+//! public specifications:
+//!
+//! - [`Rng`]: SplitMix64 (Steele, Lea, and Flood, 2014), 64-bit output,
+//!   version 1, with unbiased bounded sampling.
+//! - [`Pcg32`]: PCG-XSH-RR 64/32 (O'Neill, pcg-random.org), 32-bit output,
+//!   version 1, with explicit `(state, inc)` construction.
+//!
+//! Both generators keep their entire state in the value: there is no global
+//! state, no ambient entropy and no wall clock. [`Rng::raw_state`] and
+//! [`Rng::restore`] (likewise [`Pcg32::raw_state`] and [`Pcg32::restore`])
+//! snapshot and restore the state and draw counter exactly.
+//!
+//! Seed derivation, domain tags and stream ID allocation are consumer-owned.
+//! [`StreamScheme`] and the [`LemireStreamRng`] and [`ModuloStreamRng`]
+//! adapters reproduce frozen legacy SplitMix64 stream conventions when a
+//! consumer supplies its own format version tag and raw stream identifiers.
+//!
+//! Draw accounting: every raw output (`next_u64`/`next_u32`) increments
+//! [`Rng::draws`]/[`Pcg32::draws`] by one, including draws consumed by a
+//! rejected bounded-sampling attempt.
 
-/// SplitMix64 generator (Steele, Lea, Flood 2014).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Rng {
-    state: u64,
-    draws: u64,
-}
+mod adapters;
+mod pcg32;
+mod sampling;
+mod splitmix;
 
-const GAMMA: u64 = 0x9E37_79B9_7F4A_7C15;
-const MIX_A: u64 = 0xBF58_476D_1CE4_E5B9;
-const MIX_B: u64 = 0x94D0_49BB_1331_11EB;
-
-impl Rng {
-    /// Constructs a generator from an explicit 64-bit state.
-    #[must_use]
-    pub fn from_raw_state(state: u64) -> Self {
-        Self { state, draws: 0 }
-    }
-
-    /// Returns the raw generator state, for snapshot and restore.
-    #[must_use]
-    pub fn raw_state(&self) -> u64 {
-        self.state
-    }
-
-    /// Number of outputs drawn so far.
-    #[must_use]
-    pub fn draws(&self) -> u64 {
-        self.draws
-    }
-
-    /// Draws the next 64-bit output.
-    pub fn next_u64(&mut self) -> u64 {
-        self.state = self.state.wrapping_add(GAMMA);
-        self.draws = self.draws.wrapping_add(1);
-        let mut z = self.state;
-        z = (z ^ (z >> 30)).wrapping_mul(MIX_A);
-        z = (z ^ (z >> 27)).wrapping_mul(MIX_B);
-        z ^ (z >> 31)
-    }
-}
+pub use adapters::{LemireStreamRng, ModuloStreamRng, StreamScheme};
+pub use pcg32::Pcg32;
+pub use sampling::BoundError;
+pub use splitmix::{Rng, mix64};
