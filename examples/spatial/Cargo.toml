@@ -1,0 +1,22 @@
+[package]
+name = "spatial"
+description = "Synthetic spatial grid scenario exercising sim-core queue/ids, sim-replay first-divergence and measurement helpers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "spatial-study"
+path = "src/main.rs"
+
+[dependencies]
+sim-core = { path = "../../crates/core" }
+sim-experiment = { path = "../../crates/experiment" }
+sim-replay = { path = "../../crates/replay" }
+
+[lints]
+workspace = true

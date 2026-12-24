@@ -62,3 +62,23 @@ dependencies = [
 [[package]]
 name = "sim-replay"
 version = "0.1.0"
+
+[[package]]
+name = "society"
+version = "0.1.0"
+dependencies = [
+ "sim-core",
+ "sim-evidence",
+ "sim-experiment",
+ "sim-fidelity",
+ "sim-replay",
+]
+
+[[package]]
+name = "spatial"
+version = "0.1.0"
+dependencies = [
+ "sim-core",
+ "sim-experiment",
+ "sim-replay",
+]
