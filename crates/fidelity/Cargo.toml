@@ -1,0 +1,15 @@
+[package]
+name = "sim-fidelity"
+description = "Pure fidelity qualification, promotion certificates and audit sampling for deterministic simulations."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+sim-core = { path = "../core" }
+sim-evidence = { path = "../evidence" }
+sim-experiment = { path = "../experiment" }
+
+[lints]
+workspace = true
