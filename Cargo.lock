@@ -12,6 +12,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "numerics-adoption"
+version = "0.1.0"
+dependencies = [
+ "sim-core",
+]
+
+[[package]]
 name = "sim-core"
 version = "0.1.0"
 
