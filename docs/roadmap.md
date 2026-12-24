@@ -4,13 +4,14 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-In progress, 2026-12-23. Campaign SIM (extract and qualify the common simulation substrate). SIM-00 landed: workspace, pinned toolchain (rustc 1.100.1), `sim-core` vertical slice, synthetic two-domain fixtures, provenance gate and local donor lock. Verified on macOS arm64 (Apple M5 Max), offline against the committed lockfile:
+In progress, 2026-12-23. Campaign SIM (extract and qualify the common simulation substrate). SIM-00, SIM-02 and SIM-05 landed: workspace, pinned toolchain (rustc 1.100.1), `sim-core` vertical slice, `sim-core::queue` scheduler contract, `sim-evidence` qualification crate, synthetic two-domain fixtures, provenance gate and local donor lock. Verified on macOS arm64 (Apple M5 Max), offline against the committed lockfile:
 
 - `make quick` ok: fmt, clippy -D warnings, 2 integration tests driving the `vertical_slice` binary over `fixtures/seconds_domain.fixture` and `fixtures/days_domain.fixture`; reference fixture digest `fnv1a64:7e8232f0dda995da`, elapsed 5s from a clean target. `make provenance` ok (2 classified fixtures). `make check` ok (lint + test + doc -D warnings). `make bench` (release, median of 7 rounds) printed ~39 ns/event and ~43 ns/event for the two slice fixtures; a slice micro-measurement, not a consumer workload claim.
 - Local donor baselines (pins in ignored `.work/donors.lock`, logs in ignored `.work/baseline/`, private and unpublished): tornlab and ck3lab `cargo test --locked --offline --workspace` at their pinned local HEADs exited 0 (1m11.6s and 1m35.7s). aincrad2, sc4 and porygon pins recorded; their baselines were not run in SIM-00.
 - Fixtures are synthetic and independently authored (see `fixtures/PROVENANCE.tsv`); no donor source, fixtures or results are tracked. Public contracts, ownership and gate definitions: `docs/contracts.md`.
 - SIM-02 (`ebebf84`): `make queue` ok, 18 tests. Sorted-vector oracle property tests for `(seconds, sequence)` and `(day, phase, priority, sequence)` schemes (128 seeded + 8 near-overflow schedules per scheme x 1,000 ops = 272,000 randomized ops), snapshot/restore mid-stream, ticket/overflow boundary, invalid-snapshot rejection, past policies. Re-validated in a fresh worktree: `make queue`, `make check`, `make quick`, `make provenance` ok; reference digest unchanged.
-- Next: SIM-01, SIM-03, SIM-04, SIM-05 in flight.
+- SIM-05 (`4ab3fd9`): `make evidence` ok, 29 tests. `sim-evidence` `no_std`+alloc crate with claim/evidence schema, fail-closed `qualify` (unknown class, weaker evidence than claim, non-validated status, unsupported rules, assumption mismatch, recorded gaps, missing/empty coverage, fixture/oracle mismatches, fixture digest changes) and deterministic coverage report with grade filter. External parity requires matching explicit oracle versions; evidence never upgrades a claim. Re-validated in a fresh worktree: `make evidence`, `make check`, `make quick`, `make provenance` ok; reference digest unchanged.
+- Next: SIM-01, SIM-03, SIM-04 in flight; SIM-07 starts when 03–05 land (05 done).
 
 ## Charter
 

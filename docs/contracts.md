@@ -154,6 +154,16 @@ zero-dependency, deterministic offline behavior.
   claims, unsupported rules and digest changes.
 - Compact coverage report and evidence-grade filter. External game-specific
   import belongs in consumers.
+- Landed: `crates/evidence` (`sim-evidence`, `no_std` + alloc, no deps).
+  `SourceClass::{Unknown, Inferred, Synthetic, FixtureBacked, ProvenInvariant,
+  ExternalParity}` with `rank()` only used for report filtering, never for
+  promotion. `qualify`/`qualify_with_fixtures` fail closed with explicit
+  `QualificationRefusal` values: missing evidence/claims, non-validated status,
+  unknown class, weaker evidence than claim, unsupported/unvalidated rules,
+  assumption mismatch, recorded gaps, missing/empty coverage, fixture and
+  oracle mismatches, fixture digest changes. `QualificationPolicy` starts empty
+  (no supported rules). External parity requires matching explicit oracle
+  versions. 29 tests in `crates/evidence/tests/evidence.rs`; `make evidence` ok.
 
 ### `sim-fidelity` (SIM-07, depends on 03–05)
 
