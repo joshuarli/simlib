@@ -20,6 +20,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "fidelity-study"
+version = "0.1.0"
+dependencies = [
+ "sim-core",
+ "sim-evidence",
+ "sim-experiment",
+ "sim-fidelity",
+ "sim-replay",
+]
+
+[[package]]
 name = "numerics-adoption"
 version = "0.1.0"
 dependencies = [
