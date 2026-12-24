@@ -229,6 +229,27 @@ zero-dependency, deterministic offline behavior.
   (no supported rules). External parity requires matching explicit oracle
   versions. 29 tests in `crates/evidence/tests/evidence.rs`; `make evidence` ok.
 
+### `examples/dual-consumer` (SIM-06)
+
+- Public, synthetic dual-consumer vertical slice (`make dual-consumer`): two
+  independently authored consumers with distinct conventions, each on the
+  landed library — `seconds-economy` (`StreamScheme` + `LemireStreamRng`,
+  `EventQueue<u64, ...>` keyed by `(tick, phase, seq)`) and `days-polity`
+  (`ModuloStreamRng`, `EventQueue<DayKey, ...>`). Consumer version tags, stream
+  ids and domain tags are consumer-owned; the library needed no contract gap
+  for either convention.
+- Both run through `run_experiment` (manifest, stats/report, sealed split),
+  `execute_serial` and `execute_bounded(N)` for N in {2,3,5,8}, and sim-replay
+  checkpoints (6 per consumer, uninterrupted vs resumed via
+  `compare_checkpoints`). The proof asserts golden semantic digests equal
+  across worker counts and 6/6 matched continuity rather than printing only.
+- `sim-experiment` reports expose `full_json` whose `report` sub-object equals
+  `semantic_json`; semantic digests exclude receipt metadata, so worker counts
+  change full digests but not semantic ones.
+- Local-only donor qualification (read-only donor worktrees under `.work/wt/`,
+  artifacts in ignored `.work/donor-adapters/`) is unpublished and not a
+  public parity claim.
+
 ### `sim-fidelity` (SIM-07, depends on 03–05)
 
 - Pure qualification evaluator, promotion policy, certificate invalidation and
