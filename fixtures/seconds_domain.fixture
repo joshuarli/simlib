@@ -1,0 +1,30 @@
+# simlib synthetic fixture: integer-second domain with same-second ties.
+# Source: independently authored for simlib (synthetic); see fixtures/PROVENANCE.tsv.
+# Header: domain, seed, stream. Events: <at_seconds> <kind> <tag> <draws>.
+# kind=1 events reschedule a follow-up kind=2 event at the same key with
+# tag+1000 and one draw, proving stable tie ordering against later inserts.
+domain=seconds
+seed=42
+stream=7
+events:
+0 1 10 2
+1 1 11 1
+1 2 12 3
+2 3 13 1
+2 1 14 2
+2 2 15 1
+3 3 16 4
+expect-trace:
+sec=0 seq=0 kind=1 tag=10 draws=2 value=ade44ac3aeb0c34a
+sec=0 seq=7 kind=2 tag=1010 draws=3 value=513e1b9203bb1010
+sec=1 seq=1 kind=1 tag=11 draws=4 value=92b443d649f77a23
+sec=1 seq=2 kind=2 tag=12 draws=7 value=a5697ab62cbe30fe
+sec=1 seq=8 kind=2 tag=1011 draws=8 value=27b65545d6a6dc9e
+sec=2 seq=3 kind=3 tag=13 draws=9 value=af2f263602f32032
+sec=2 seq=4 kind=1 tag=14 draws=11 value=bae561623cf528b8
+sec=2 seq=5 kind=2 tag=15 draws=12 value=8a5d5456835114df
+sec=2 seq=9 kind=2 tag=1014 draws=13 value=6a5fe588c10425e6
+sec=3 seq=6 kind=3 tag=16 draws=17 value=a9b25c2989341bd3
+expect-rng_state=76c90dc0562a98da
+expect-rng_draws=17
+expect-digest=fnv1a64:7e8232f0dda995da

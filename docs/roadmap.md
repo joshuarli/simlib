@@ -4,7 +4,12 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-Ready, 2026-12-23. Campaign SIM (extract and qualify the common simulation substrate). Planning only; no implementation, baseline measurements or accepted product slices yet. Start SIM-00. The empty repository has no known red gate; no gate has run. Do not mistake a docs commit for implementation progress.
+In progress, 2026-12-23. Campaign SIM (extract and qualify the common simulation substrate). SIM-00 landed: workspace, pinned toolchain (rustc 1.100.1), `sim-core` vertical slice, synthetic two-domain fixtures, provenance gate and local donor lock. Verified on macOS arm64 (Apple M5 Max), offline against the committed lockfile:
+
+- `make quick` ok: fmt, clippy -D warnings, 2 integration tests driving the `vertical_slice` binary over `fixtures/seconds_domain.fixture` and `fixtures/days_domain.fixture`; reference fixture digest `fnv1a64:7e8232f0dda995da`, elapsed 5s from a clean target. `make provenance` ok (2 classified fixtures). `make check` ok (lint + test + doc -D warnings). `make bench` (release, median of 7 rounds) printed ~39 ns/event and ~43 ns/event for the two slice fixtures; a slice micro-measurement, not a consumer workload claim.
+- Local donor baselines (pins in ignored `.work/donors.lock`, logs in ignored `.work/baseline/`, private and unpublished): tornlab and ck3lab `cargo test --locked --offline --workspace` at their pinned local HEADs exited 0 (1m11.6s and 1m35.7s). aincrad2, sc4 and porygon pins recorded; their baselines were not run in SIM-00.
+- Fixtures are synthetic and independently authored (see `fixtures/PROVENANCE.tsv`); no donor source, fixtures or results are tracked. Public contracts, ownership and gate definitions: `docs/contracts.md`.
+- Next: SIM-01..SIM-05 lanes (dispatched after SIM-00 integration).
 
 ## Charter
 

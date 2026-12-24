@@ -1,0 +1,3 @@
+path	source_class	origin	license	sha256
+fixtures/seconds_domain.fixture	synthetic-independently-authored	independently authored for simlib (SIM-00)	none-declared-repo-internal	3cdaf687d11b1637c8a9014b526d3e424c399700654f5705cda42ba282f3c0dc
+fixtures/days_domain.fixture	synthetic-independently-authored	independently authored for simlib (SIM-00)	none-declared-repo-internal	16f752c1c524f084fbd5d40b01b9b68a1e8bb206a1ff37370949b7c37c9ef56d

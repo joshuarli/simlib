@@ -1,0 +1,6 @@
+# Pinned toolchain: rustc 1.100.1, cargo 1.100.1. This is an exact version,
+# not the floating `stable` channel. `rust-version` in Cargo.toml stays at the
+# lowest version the code targets.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]

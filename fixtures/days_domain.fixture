@@ -1,0 +1,33 @@
+# simlib synthetic fixture: integer-day domain with phase/priority ordering.
+# Source: independently authored for simlib (synthetic); see fixtures/PROVENANCE.tsv.
+# Header: domain, seed, stream. Events: <day> <phase> <priority> <kind> <tag> <draws>.
+# Ordering is (day, phase, priority) ascending, then insertion sequence.
+# kind=1 events reschedule a follow-up kind=2 event at the same key with
+# tag+1000 and one draw, proving stable tie ordering against later inserts.
+domain=days
+seed=7
+stream=3
+events:
+1 2 0 1 30 2
+1 1 5 2 31 1
+1 1 0 1 32 3
+2 0 0 3 33 1
+1 2 0 2 34 1
+1 1 0 2 35 2
+1 1 -1 2 36 1
+2 0 0 1 37 2
+expect-trace:
+day=1 phase=1 prio=-1 seq=6 kind=2 tag=36 draws=1 value=d7c07017388fa2af
+day=1 phase=1 prio=0 seq=2 kind=1 tag=32 draws=4 value=78f1845e72f653d9
+day=1 phase=1 prio=0 seq=5 kind=2 tag=35 draws=6 value=109785807b3bb529
+day=1 phase=1 prio=0 seq=8 kind=2 tag=1032 draws=7 value=69f17ee1a874dbdd
+day=1 phase=1 prio=5 seq=1 kind=2 tag=31 draws=8 value=e189cea064a6f2ec
+day=1 phase=2 prio=0 seq=0 kind=1 tag=30 draws=10 value=5a9dfc45f5e1bac5
+day=1 phase=2 prio=0 seq=4 kind=2 tag=34 draws=11 value=152c91103b72567b
+day=1 phase=2 prio=0 seq=9 kind=2 tag=1030 draws=12 value=4f7825c4622373f0
+day=2 phase=0 prio=0 seq=3 kind=3 tag=33 draws=13 value=c8c7c4816943cd9e
+day=2 phase=0 prio=0 seq=7 kind=1 tag=37 draws=15 value=33e593bb2e88f546
+day=2 phase=0 prio=0 seq=10 kind=2 tag=1037 draws=16 value=969af5376659c2ef
+expect-rng_state=36fbefaa6fb125e0
+expect-rng_draws=16
+expect-digest=fnv1a64:72f88a41947123ae
