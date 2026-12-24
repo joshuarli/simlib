@@ -20,6 +20,7 @@
 #![forbid(unsafe_code)]
 
 pub mod checkpoint;
+pub mod measure;
 pub mod model;
 pub mod study;
 
@@ -27,6 +28,7 @@ use std::fmt;
 
 use sim_experiment::canonical::JsonError;
 use sim_experiment::split::SplitError;
+use sim_experiment::stats::StatsError;
 use sim_fidelity::FidelityError;
 
 use crate::model::EconomyError;
@@ -44,6 +46,8 @@ pub enum StudyError {
     Fidelity(FidelityError),
     /// Canonical JSON encoding failed.
     Json(JsonError),
+    /// A pure statistical interval failed on invalid inputs.
+    Stats(StatsError),
     /// Checkpoint capture, restore, comparison or continuity failed.
     Replay(String),
     /// `sim-experiment` manifest validation, execution or report assembly
@@ -62,6 +66,7 @@ impl fmt::Display for StudyError {
             Self::Split(error) => write!(formatter, "split catalog failed: {error}"),
             Self::Fidelity(error) => write!(formatter, "fidelity failed: {error}"),
             Self::Json(error) => write!(formatter, "canonical json failed: {error}"),
+            Self::Stats(error) => write!(formatter, "statistics failed: {error}"),
             Self::Replay(message) => write!(formatter, "replay failed: {message}"),
             Self::Experiment(message) => write!(formatter, "experiment failed: {message}"),
             Self::Evidence(message) => write!(formatter, "evidence failed: {message}"),
@@ -93,5 +98,11 @@ impl From<FidelityError> for StudyError {
 impl From<JsonError> for StudyError {
     fn from(error: JsonError) -> Self {
         Self::Json(error)
+    }
+}
+
+impl From<StatsError> for StudyError {
+    fn from(error: StatsError) -> Self {
+        Self::Stats(error)
     }
 }
