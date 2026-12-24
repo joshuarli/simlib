@@ -1,0 +1,38 @@
+[project]
+tools = []
+jobs = 1
+
+[project.env]
+RUSTUP_AUTO_INSTALL = "0"
+
+[profiles.dev]
+checks = ["cargo-workspace", "provenance", "quick"]
+
+[profiles.qualify]
+checks = ["cargo-workspace", "qualify"]
+
+[checks.cargo-workspace]
+command = ["cargo", "metadata", "--locked", "--offline", "--no-deps", "--format-version", "1"]
+level = "configuration"
+timeout = 60
+hint = "Use the pinned Rust toolchain and check the workspace manifests."
+
+[checks.provenance]
+command = ["make", "provenance"]
+level = "local"
+timeout = 60
+hint = "Run make provenance and restore fixture classification or digests."
+
+[checks.quick]
+needs = ["cargo-workspace"]
+command = ["make", "quick"]
+level = "local"
+timeout = 300
+hint = "Run make quick locally and repair lint, test or digest failures."
+
+[checks.qualify]
+needs = ["cargo-workspace"]
+command = ["make", "qualify"]
+level = "local"
+timeout = 1800
+hint = "Run make qualify on a quiet host with the pinned toolchain and both musl targets."

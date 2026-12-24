@@ -1,0 +1,9 @@
+# Link the Linux musl targets with the toolchain's bundled rust-lld so cross
+# builds stay self-contained and do not depend on host linkers. A developer-level
+# ~/.cargo/config.toml may add native clang/mold rustflags for these targets;
+# `make musl` clears CARGO_ENCODED_RUSTFLAGS for that reason.
+[target.aarch64-unknown-linux-musl]
+linker = "rust-lld"
+
+[target.x86_64-unknown-linux-musl]
+linker = "rust-lld"
