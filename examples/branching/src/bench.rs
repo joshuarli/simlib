@@ -1,9 +1,10 @@
 //! Release-mode branching benchmark and long-run resident-memory receipts.
 //!
 //! The timing comparison uses the median of [`TIMING_ROUNDS`] fixed-seed runs
-//! after one warm-up round per backend. Wall-clock nanoseconds and `ps`
-//! resident-set readings are receipts only; they never enter canonical state
-//! or the deterministic workload outcomes. RSS is read safely through
+//! after one warm-up round per backend. Wall-clock nanoseconds and resident-set
+//! readings are receipts only; they never enter canonical state or the
+//! deterministic workload outcomes. RSS is read safely from
+//! `/proc/self/status` (`VmRSS`) where available and otherwise through
 //! `std::process::Command` invoking `ps -o rss= -p <pid>` on the current
 //! process in a fresh child probe for each backend and repetition; no `unsafe`
 //! or custom allocator is used.
@@ -522,13 +523,29 @@ fn collect_machine_context() -> MachineContext {
     }
 }
 
-/// Reads the current process resident set size in KiB using safe `ps`.
+/// Reads the current process resident set size in KiB.
+///
+/// On Linux the value comes from `VmRSS` in `/proc/self/status`; elsewhere
+/// (and if `/proc` is absent) it is read safely through
+/// `ps -o rss= -p <pid>`.
 ///
 /// # Errors
 ///
-/// Returns [`SuiteError::Process`] when `ps` cannot be launched, exits
-/// unsuccessfully, or prints a non-numeric RSS value.
+/// Returns [`SuiteError::Process`] when `/proc/self/status` exists but has no
+/// usable `VmRSS` field, or when `ps` cannot be launched, exits unsuccessfully,
+/// or prints a non-numeric RSS value.
 pub fn read_rss_kib() -> Result<u64, SuiteError> {
+    match std::fs::read_to_string("/proc/self/status") {
+        Ok(status) => parse_proc_status_vm_rss(&status)
+            .ok_or_else(|| SuiteError::Process("proc status has no VmRSS field".to_owned())),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => read_rss_kib_via_ps(),
+        Err(error) => Err(SuiteError::Process(format!(
+            "read /proc/self/status for RSS: {error}"
+        ))),
+    }
+}
+
+fn read_rss_kib_via_ps() -> Result<u64, SuiteError> {
     let pid = std::process::id().to_string();
     let output = Command::new("ps")
         .args(["-o", "rss=", "-p", &pid])
@@ -548,6 +565,13 @@ pub fn read_rss_kib() -> Result<u64, SuiteError> {
         SuiteError::Process(format!(
             "ps RSS output {trimmed:?} is not an integer: {error}"
         ))
+    })
+}
+
+fn parse_proc_status_vm_rss(status: &str) -> Option<u64> {
+    status.lines().find_map(|line| {
+        let rest = line.strip_prefix("VmRSS:")?;
+        rest.trim().strip_suffix("kB")?.trim().parse::<u64>().ok()
     })
 }
 
@@ -879,4 +903,22 @@ pub fn run_study() -> Result<StudyReport, SuiteError> {
         workloads,
         gate,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_proc_status_vm_rss;
+
+    #[test]
+    fn proc_status_vm_rss_parses_kilobytes() {
+        let status = "Name:\tbranch-study\nVmPeak:\t 99999 kB\nVmRSS:\t  12345 kB\nThreads:\t1\n";
+        assert_eq!(parse_proc_status_vm_rss(status), Some(12345));
+    }
+
+    #[test]
+    fn proc_status_vm_rss_rejects_missing_or_malformed_fields() {
+        assert_eq!(parse_proc_status_vm_rss("Name:\tx\n"), None);
+        assert_eq!(parse_proc_status_vm_rss("VmRSS:\t 12 MB\n"), None);
+        assert_eq!(parse_proc_status_vm_rss("VmRSS:\t not-a-number kB\n"), None);
+    }
 }

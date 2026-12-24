@@ -115,5 +115,5 @@ fn gate_policy_requires_improvement_and_bounded_regression() {
     assert!(!rss_regression.other_rss_pass);
     assert!(!rss_regression.adopt_candidate);
 
-    assert!(read_rss_kib().expect("ps RSS receipt works") > 0);
+    assert!(read_rss_kib().expect("RSS receipt works") > 0);
 }
