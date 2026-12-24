@@ -1,0 +1,22 @@
+[package]
+name = "dual-consumer"
+description = "Synthetic dual-consumer vertical slice exercising sim-core, sim-experiment and sim-replay."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "dual-consumer"
+path = "src/main.rs"
+
+[dependencies]
+sim-core = { path = "../../crates/core" }
+sim-experiment = { path = "../../crates/experiment" }
+sim-replay = { path = "../../crates/replay" }
+
+[lints]
+workspace = true
