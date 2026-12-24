@@ -150,6 +150,33 @@ zero-dependency, deterministic offline behavior.
 - Preserve legacy estimators via versioned adapters where conventions differ.
 - Executor initially serial and bounded parallel local worlds; same semantic
   results at 1 and N workers.
+- Landed: `crates/experiment` (`sim-experiment`, std, `forbid(unsafe_code)`,
+  depends on `sim-core` only) + `tasks/experiment.mk`.
+  `manifest`: immutable fail-closed manifest (schema/version, engine/ruleset
+  identities, checkpoint/content digests, arms, seed population + split,
+  RNG namespace, fidelity, metrics + direction, CPU/action budgets, stopping
+  rule, uncertainty method, threshold, environment, provenance) with semantic
+  digest (excludes environment/provenance) and full digest (includes them).
+  `stats`: R type-7 linear-interpolation `percentile`, `summarize`,
+  `paired_mean_difference` with seeded percentile bootstrap
+  (`derive_metric_bootstrap_seed(base_seed, metric)`),
+  `sign_test` (exact two-sided), `wilson_interval`/`wilson_interval_with_z`/
+  `confidence_z`, `adjust_p_values` with `MultipleComparison::{Holm, Bonferroni,
+  None}`. `legacy::{LegacyV1, StandardV1}` preserve nearest-rank percentile,
+  modulo bootstrap resampling and ties folded into the sign test's
+  non-positive side. `split::SplitCatalog` seals tuning/qualification/holdout,
+  rejects foreign seeds, missing pairs and holdout tuning, issues
+  `TuningAuthorization` bound to the catalog digest. `executor::execute` runs
+  serial or bounded-parallel worlds with identical semantic results,
+  deterministic semantic `SemanticRunId`, explicit `RunFailure`/`RunStatus`,
+  active CPU/action budget enforcement and a separate `ExecutionReceipt`.
+  `report::run_experiment` assembles a canonical zero-dependency JSON report
+  (FNV-1a 64 identity digests, 9-decimal fixed precision, explicit nulls and
+  failed runs; semantic digest excludes receipt metadata).
+  Tests: `make experiment` -> 81 tests (lib 1, canonical 10, executor 8,
+  legacy 9, manifest 10, report 14, split 7, stats 22); hand-computed tiny
+  fixtures plus seeded larger tests; executor identical at 1, 4, 5 and 100
+  workers. No donor parity claim.
 
 ### `sim-replay` (SIM-04)
 
