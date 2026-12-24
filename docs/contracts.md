@@ -82,6 +82,29 @@ zero-dependency, deterministic offline behavior.
 - Tests: independent reference vectors, >=10,000 draws per algorithm, 100
   seed/stream pairs, restoration at varying offsets, edge bounds. Benchmarks
   report draws/sec and zero allocations per draw.
+- Landed: `crates/core/src/rng.rs` + `rng/{splitmix,pcg32,sampling,adapters}.rs`.
+  `Rng` (SplitMix64 v1, `mix64`, `from_raw_state`, `raw_state`, `restore`,
+  `draws`, `next_u64`, `bounded_u64`, `bounded_u32`) and `Pcg32` (PCG-XSH-RR 64/32
+  v1, explicit `(state, inc)`, `next_u32`, `bounded_u32`). Draw accounting counts
+  every raw draw including rejected sampling attempts. `BoundError::Zero` for
+  bound 0; bound 1 returns 0. `StreamScheme` holds the consumer-supplied version
+  tag and derives seed/stream/fork raw states with the frozen legacy SplitMix64
+  composition (`mix64(version ^ seed * GAMMA)`,
+  `mix64(mix64(seed ^ version) ^ (stream + GAMMA))`,
+  `mix64(state ^ (tag + GAMMA) ^ FORK_SALT)` where `FORK_SALT` is the shared
+  frozen convention constant); `LemireStreamRng` and `ModuloStreamRng` wrap `Rng`
+  with the two frozen bounded-sampling conventions and helpers. No domain tags
+  or stream namespaces are defined in simlib.
+  Tests: `make rng` -> 30 adapters + 9 reference + 6 sampling; 10,000-draw streams,
+  100 seed/stream pairs, restore at varying offsets, rejection sequences,
+  bound 0/1/max-width, panics on invalid ranges. Public tests use synthesized
+  version tags and neutral seeds only. Bench (`target/release/rng_bench`, median
+  of 7 rounds x 25,000,000 draws): splitmix64 0.505 ns/draw (1.98e9 draws/sec),
+  pcg32 1.139 ns/draw (8.78e8 draws/sec) on this machine; RSS-delta allocation
+  check 0/16 KiB over 50M draws with a live positive control.
+- Local-only verification (ignored `.work/`, unpublished): both adapters
+  reproduced 479/479 captured legacy vectors from the read-only donor checkouts
+  at their pinned HEADs.
 
 ### `sim-core::queue` (SIM-02)
 
