@@ -46,7 +46,7 @@ worktree under `/Users/josh/repos/simlib/.work/wt/<lane>`.
 | SIM-06 | `examples/dual-consumer/**`, local donor worktrees | `make dual-consumer` |
 | SIM-07 | `crates/fidelity/**` | `make fidelity` |
 | SIM-08 | `examples/fidelity-study/**` | `make fidelity-study` |
-| SIM-09 | `crates/core/src/{ids,fixed}*.rs`, `crates/core/tests/numerics*.rs`, `tasks/numerics.mk` | `make numerics` |
+| SIM-09 | `crates/core/src/{ids,fixed}*.rs`, `crates/core/tests/numerics*.rs`, `examples/numerics-adoption/**`, `tasks/numerics.mk` | `make numerics` |
 | SIM-10 | `examples/branching/**`, optional `crates/storage/**` | `make branch-study` |
 | SIM-11 | `examples/policy-eval/**` | `make policy-study` |
 | SIM-12 | `examples/spatial/**`, `examples/society/**`, local donor adapters | `make transfer` |
@@ -128,6 +128,39 @@ zero-dependency, deterministic offline behavior.
   with >=1,000 operations each, including equal keys, same-time reschedules and
   boundary conditions. Two fixtures: seconds+sequence and
   day+phase+priority+sequence.
+
+### `sim-core::ids` and `sim-core::fixed` (SIM-09)
+
+- `ids`: `GenerationalId<T>` pairs slot index and generation with a type
+  parameter naming the stored value type (no global entity namespace or
+  entity model). `Arena<T>` (no_std + alloc) rejects stale handles explicitly
+  on `get`/`get_mut`/`contains` (absence) and `remove`
+  (`ArenaError::StaleId`, current occupant untouched); slot reuse always picks
+  the lowest vacant index; `iter_canonical`/`iter_canonical_mut` iterate
+  occupied slots in ascending index order (no hash-order dependence).
+- Generation-wrap policy fails closed: removing a live handle below the
+  arena's generation limit increments the generation and makes the slot
+  reusable; removing at the limit retires the slot permanently (never reused,
+  no old handle can become valid). Default limit `u32::MAX`; explicit
+  `with_generation_limit` (0 = single-use slots).
+- `fixed`: `Rounding::{Truncate, Floor, Ceil, HalfEven, HalfAwayFromZero}`,
+  fail-closed `NumericError::{DivisionByZero, Overflow}`, exact `i128`
+  intermediates `div_round_i64`/`mul_div_round_i64`, and
+  `FixedI64<FRAC_BITS>` (`FRAC_BITS <= 63`, const-asserted) with checked
+  add/sub/neg/mul/div/from_int/from_ratio/to_int/mul_ratio. No floats, no
+  wrapping or saturation; division-by-zero is rejected before rounding.
+- Tests: `make numerics` -> 11 focused `sim-core --test numerics` tests
+  (hand-computed rounding tables, overflow/zero-denominator/extreme inputs at
+  scales 0/1/2/8/16/31/63, stale-ID/aliasing/reuse/canonical-order/wrap
+  fixtures, seeded randomized oracles against an independent Euclidean-division
+  `i128` reference), 6 doc-tests, 3 `numerics-adoption` tests.
+- Two-caller caveat (recorded honestly): at landing, landed code had fewer
+  than two natural callers for these types (one ratio caller in
+  `examples/dual-consumer` which stays untouched because its digests are
+  pinned). Adoption is demonstrated by the independently authored
+  `examples/numerics-adoption` (levy ratio consumer, guild arena + Q16
+  consumer) preserving legacy exact results; real-consumer qualification
+  remains pending.
 
 ### `sim-experiment` (SIM-03)
 
