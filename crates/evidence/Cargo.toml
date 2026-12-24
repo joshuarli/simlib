@@ -4,6 +4,7 @@ description = "Claim and evidence qualification schema for deterministic simulat
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [lints]

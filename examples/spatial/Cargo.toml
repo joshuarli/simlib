@@ -4,6 +4,7 @@ description = "Synthetic spatial grid scenario exercising sim-core queue/ids, si
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [lib]

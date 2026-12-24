@@ -4,6 +4,7 @@ description = "Synthetic consumers adopting sim-core IDs and checked numerics wh
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [lib]
