@@ -48,6 +48,8 @@ worktree under `/Users/josh/repos/simlib/.work/wt/<lane>`.
 | SIM-08 | `examples/fidelity-study/**` | `make fidelity-study` |
 | SIM-09 | `crates/core/src/{ids,fixed}*.rs`, `crates/core/tests/numerics*.rs`, `examples/numerics-adoption/**`, `tasks/numerics.mk` | `make numerics` |
 | SIM-10 | `examples/branching/**`, optional `crates/storage/**` | `make branch-study` |
+
+SIM-10 note: the predeclared gate retained the deep-clone baseline. `examples/branching` owns a synthetic canonical layout (`SIMBRNCH` v1, little-endian header + u32 cells) and a `BranchStore` fork contract (inherit clock/actions, increment generation, child RNG from `sim-core` fork derivation with zero draws, parent untouched), exact snapshot/rollback, and canonical bytes excluding timing/RSS. RSS is measured safely in fresh child processes (`ps -o rss=`) because `unsafe` is forbidden; macOS allocator retention means OS-level reclaim is not observable and is never claimed. No `crates/storage` was created: page-COW improved sparse branching (+78% branch CPU, +97.7% live-pool RSS) but regressed dense branching (+130% branch CPU), failing the predeclared <=5% regression gate. Revisit only when a consumer profile proves sparse-dominated branching without dense regression.
 | SIM-11 | `examples/policy-eval/**` | `make policy-study` |
 | SIM-12 | `examples/spatial/**`, `examples/society/**`, local donor adapters | `make transfer` |
 | SIM-13 | coordinator integration and qualification entrypoints | `make check`; `make qualify`; `make bench` |
