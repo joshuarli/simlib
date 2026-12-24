@@ -87,9 +87,17 @@ zero-dependency, deterministic offline behavior.
 
 - Typed generic ordering key `K: Ord` and monotonic insertion sequence
   tie-break; payload never participates in ordering.
-- Stable insertion, `peek`, `pop`, explicit sequence-overflow rejection,
-  snapshot/restore and canonical snapshot order (key then sequence), due
-  extraction, explicit scheduling-in-past policy, same-time event handling.
+- Stable insertion (`schedule`), `peek`, `pop`, explicit sequence-overflow
+  rejection, snapshot/restore and canonical snapshot order (key then
+  sequence), due extraction (`peek_due`/`pop_due`), explicit
+  scheduling-in-past policy (`schedule_checked` + `PastPolicy`), same-time
+  event handling.
+- Tickets are `0..=u64::MAX - 1`; `u64::MAX` is the exhausted sentinel
+  preserved across snapshots. `QueueError::{SequenceOverflow, ScheduledInPast}`
+  and `RestoreError::{OutOfOrder, SequenceOutOfRange, DuplicateSequence}`;
+  restore fails closed. The past-policy check precedes ticket allocation.
+- Due extraction takes a consumer predicate evaluated only against the
+  earliest pending key and requires key-order monotonicity.
 - Separate the queue from simulation clocks and handlers; clocks, phase types
   and seconds/days stay consumer types. No forced migration for consumers with
   range/cancellation usage.
