@@ -1,0 +1,7 @@
+# Agent instructions
+
+Start with [docs/roadmap.md](docs/roadmap.md), the single active plan and resume handoff. Check Status, git state and the integration branch before writing. Follow the installed usr orchestrate, test-pyramid, simplify and ultrareview skills, with current harness policy; the roadmap's ownership sets and acceptance commands are binding. Use one writer per overlapping area and coordinator-owned workspace/lockfile/contracts. Do not create separate handoffs or status logs.
+
+Keep simulation behavior domain-owned, deterministic, offline and safe Rust. Establish reference behavior before optimizing; compare exact traces/digests for exact changes and predeclared metric-specific qualification for approximations. Never trade correctness for superficial API consistency. No external game access or live automation. Report actual commands, measured results, skipped targets and uncertainty; never promote a synthetic result to external parity.
+
+This repo is public. Do not copy private donor source, fixtures, exact refs or reports here. Use independently authored algorithms and public specifications; clear licenses before copying even from public donors. Keep donor pins and private test artifacts in ignored local .work/ only. Cross-repo pushes and external publication/spend require explicit authority. Preserve existing worktrees. Conventional commits: type(scope): lowercase imperative subject, at most 72 chars, no trailing period, slice ID in body.
