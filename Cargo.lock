@@ -27,6 +27,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "policy-eval"
+version = "0.1.0"
+dependencies = [
+ "sim-core",
+ "sim-experiment",
+ "sim-replay",
+]
+
+[[package]]
 name = "sim-core"
 version = "0.1.0"
 
