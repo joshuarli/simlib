@@ -46,6 +46,25 @@ def cargo_env():
     return env
 
 
+def package_name(manifest_path):
+    """Reads the [package] name because some cargo package ids omit it."""
+    section = None
+    try:
+        lines = Path(manifest_path).read_text().splitlines()
+    except OSError:
+        return "unknown"
+    for raw in lines:
+        line = raw.strip()
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1].strip()
+            continue
+        if section == "package":
+            match = re.match(r'name\s*=\s*"([^"]+)"', line)
+            if match:
+                return match.group(1)
+    return "unknown"
+
+
 def collect_tests(target):
     cmd = [
         "cargo",
@@ -86,7 +105,7 @@ def collect_tests(target):
         tests.append(
             {
                 "exe": executable,
-                "package": message.get("package_id", "unknown"),
+                "package": package_name(manifest),
                 "name": message.get("target", {}).get("name", "unknown"),
                 "manifest_dir": str(manifest.parent),
             }
@@ -168,7 +187,7 @@ def main():
         for test in tests:
             code, summary, output = run_test(args.docker, target, test)
             name = test["name"]
-            package = test["package"].split("#")[-1].split("@")[0]
+            package = test["package"]
             if summary is not None:
                 status, passed, failed, ignored, measured, filtered = summary.groups()
                 detail = (
