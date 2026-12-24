@@ -261,6 +261,25 @@ zero-dependency, deterministic offline behavior.
   independently frozen tuning/qualification/holdout sets; never tune on
   holdouts. Audit randomized rejected candidates and measure false negatives.
   Record uncertainty and failed metrics.
+- Landed: `crates/fidelity` (`sim-fidelity`, std, `forbid(unsafe_code)`, deps
+  `sim-core`, `sim-evidence`, `sim-experiment`). `evaluator::evaluate` computes
+  paired standardized effect-size error, sign and decision agreement, false
+  acceptance/rejection counts and rates, interval coverage, integer CPU/action
+  cost (no wall clock) and decision utility, with explicit missing-pair
+  accounting and fail-closed invalid input. `model` defines profiles
+  (`development-screening` vs `production-adaptive`), frozen scenario
+  populations, horizons, metric identities/classes, intervention classes,
+  predeclared `Thresholds`, certificate keys and invalidation/fallback reasons.
+  `policy` issues certificates bound to engine/ruleset/profile/population/
+  horizon/metric/intervention class/split/thresholds, validated as
+  `SourceClass::Synthetic` evidence, with fail-closed verification, stale
+  certificate rejection and explicit reference fallback for uncertified
+  metrics; development screening is tuning-only and holdout tuning is rejected.
+  `audit` samples screened-out candidates deterministically (canonical id order,
+  SplitMix64 partial Fisher-Yates, 20% floor, full audit under 10, exact
+  recorded inclusion probability) and measures false negatives with Wilson
+  uncertainty and exact finding coverage. 52 tests (`make fidelity`: audit 15,
+  evaluator 15, study 22). No game parity claim.
 
 ## Build and gates
 
