@@ -289,7 +289,15 @@ zero-dependency, deterministic offline behavior.
   change full digests but not semantic ones.
 - Local-only donor qualification (read-only donor worktrees under `.work/wt/`,
   artifacts in ignored `.work/donor-adapters/`) is unpublished and not a
-  public parity claim.
+  public parity claim; its summary and adapter contract observations stay in
+  ignored `.work/donor-adapters/SUMMARY.md`.
+- Adapter observations recorded for any future API change (no change made while
+  frozen): consumer wrappers rely on `StreamScheme` const constructors and on
+  `draws` counting every raw draw including rejected sampling attempts;
+  `EventQueue` is not `Clone`, so both consumer kernels clone through
+  `snapshot()`/`restore()`, which rely on `QueueSnapshot::into_entries()`
+  returning canonical firing order and on `restore` accepting only unique
+  sequence tickets below `next_sequence`.
 
 ### `sim-fidelity` (SIM-07, depends on 03–05)
 
